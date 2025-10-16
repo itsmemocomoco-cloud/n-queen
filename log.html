@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>It's Not Chess, It's N-Queens</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        background: url("photo-1517433456452-f9633a875f6f.avif") no-repeat
+          center center fixed;
+        background-size: cover;
+        color: #fff;
+        overflow: hidden;
+      }
+
+      /* LOGIN */
+      #loginOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        backdrop-filter: blur(10px);
+      }
+      #loginBox {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 30px 40px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        width: 300px;
+      }
+      #loginBox h2 {
+        margin-bottom: 20px;
+        color: #ffd700;
+        text-shadow: 1px 1px 3px black;
+      }
+      #loginBox input {
+        display: block;
+        width: 100%;
+        margin: 10px 0;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        text-align: center;
+        outline: none;
+      }
+      #loginBox button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        background-color: #ffd700;
+        color: #000;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+        width: 107%;
+      }
+      #loginBox button:hover {
+        background-color: #ffeb3b;
+      }
+      #errorMsg {
+        color: #ff8080;
+        font-size: 14px;
+        margin-top: 5px;
+        height: 18px;
+      }
+
+      /* GENERAL */
+      .tabs {
+        display: flex;
+        justify-content: center;
+        margin-top: 10px;
+      }
+      .tab {
+        padding: 10px 20px;
+        cursor: pointer;
+        background: rgba(0, 0, 0, 0.6);
+        border-radius: 8px 8px 0 0;
+        margin: 0 5px;
+        font-weight: bold;
+      }
+      .tab.active {
+        background: rgba(255, 255, 255, 0.3);
+      }
+      #footer {
+        position: fixed;
+        bottom: 10px;
+        width: 100%;
+        text-align: center;
+        color: #fff;
+        font-size: 14px;
+        text-shadow: 1px 1px 3px black;
+      }
+      .section {
+        display: none;
+      }
+      .section.active {
+        display: block;
+      }
+
+      /* SINGLE GAME */
+      .single-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        width: 90vw;
+        margin: 20px auto;
+      }
+      .game-section {
+        flex: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      h1 {
+        text-shadow: 1px 1px 5px black;
+      }
+      #header {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        text-shadow: 1px 1px 5px black;
+      }
+      #timer {
+        font-weight: bold;
+      }
+      #helpBtn,
+      #startBtn,
+      #resetBtn,
+      #stopBtn {
+        padding: 5px 10px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-left: 5px;
+        border: none;
+        border-radius: 5px;
+        background-color: rgba(0, 0, 0, 0.6);
+        color: #fff;
+      }
+      #board,
+      #board2 {
+        display: grid;
+        margin-top: 20px;
+        border: 2px solid black;
+        justify-content: center;
+        grid-auto-rows: 50px;
+        grid-auto-columns: 50px;
+      }
+      .cell {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 30px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .white {
+        background-color: rgba(255, 255, 255, 0.8);
+      }
+      .black {
+        background-color: rgba(0, 0, 0, 0.6);
+        color: #fff;
+      }
+
+      /* TOURNAMENT */
+      #tournamentSection {
+        display: flex;
+        height: 80vh;
+        padding: 10px;
+      }
+      #left,
+      #right {
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        margin: 10px;
+        padding: 20px;
+      }
+      #left {
+        flex: 3;
+        background: rgba(255, 255, 255, 0.2);
+        text-align: center;
+      }
+      #right {
+        flex: 1;
+        background: rgba(0, 0, 0, 0.5);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      #leaderboard table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+      #leaderboard th,
+      #leaderboard td {
+        border: 1px solid #fff;
+        padding: 5px 8px;
+        color: #fff;
+      }
+      #leaderboard th {
+        background-color: rgba(255, 255, 255, 0.2);
+      }
+      #leaderboard tr:nth-child(even) td {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      /* FACTS */
+      .facts-section {
+        flex: 1;
+        background: rgba(0, 0, 0, 0.6);
+        border-radius: 10px;
+        padding: 20px;
+        text-align: left;
+        line-height: 1.6;
+        overflow-y: auto;
+      }
+      .facts-section h3 {
+        text-align: center;
+        margin-bottom: 10px;
+        color: #ffd700;
+      }
+      .facts-section ul {
+        list-style-type: "♛ ";
+        padding-left: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LOGIN -->
+    <div id="loginOverlay">
+      <div id="loginBox">
+        <h2>Access Required !!!</h2>
+        <input
+          type="text"
+          id="loginUser"
+          placeholder="Username"
+          autocomplete="off"
+        />
+        <input type="password" id="loginPass" placeholder="Password" />
+        <div id="errorMsg"></div>
+        <button onclick="login()">Get Started</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" id="tab1" onclick="switchTab(1)">
+        🎮 Single Game
+      </div>
+      <div class="tab" id="tab2" onclick="switchTab(2)">🏆 Tournament</div>
+      <div style="position: fixed; top: 10px; right: 10px; z-index: 999">
+        <button
+          id="logoutBtn"
+          onclick="logout()"
+          style="
+            display: none;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+          "
+        >
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- SINGLE GAME -->
+    <div id="section1" class="section active">
+      <div class="single-container">
+        <div class="game-section">
+          <h1>It's Not Chess, It's N-Queens</h1>
+          <div id="header">
+            <div id="timer">Time: 0s</div>
+            <button id="helpBtn" onclick="showHelp()">Help</button>
+          </div>
+          <div id="controls">
+            <label>Select number of queens: </label>
+            <select id="nSelect">
+              <option value="4" selected>4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option></select
+            ><br /><br />
+            <button id="startBtn" onclick="startGame()">Start Game</button>
+            <button id="resetBtn" onclick="resetGame()">Reset</button>
+            <button id="stopBtn" onclick="stopTimer()">Stop Timer</button>
+          </div>
+          <div id="board"></div>
+          <div id="info"></div>
+        </div>
+
+        <div class="facts-section">
+          <h3>♛ N-Queens Facts</h3>
+          <ul>
+            <li>The N-Queens puzzle was first proposed in 1848.</li>
+            <li>
+              It challenges you to place N queens so none attack each other.
+            </li>
+            <li>For N = 2 or 3, no solution exists.</li>
+            <li>It’s a great example of backtracking and algorithms.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOURNAMENT -->
+    <div id="section2" class="section">
+      <div id="tournamentSection">
+        <div id="left">
+          <h2>N-Queens Tournament</h2>
+          <div id="levelInfo">Level: 0</div>
+          <div id="timer2">Time: 0s</div>
+          <div id="info2"></div>
+          <div id="board2"></div>
+          <button onclick="startTournament()">▶ Start Game</button>
+          <button onclick="resetTournament()">🔄 Reset Tournament</button>
+        </div>
+        <div id="right">
+          <div>
+            <div style="text-align: center; margin-bottom: 10px">
+              <h2>Register</h2>
+              <input
+                type="text"
+                id="regNo"
+                placeholder="Register No:"
+                style="width: 170px; padding: 5px"
+              /><br />
+              <input
+                type="text"
+                id="playerName"
+                placeholder="Name:"
+                style="width: 170px; padding: 5px"
+              /><br />
+              <button
+                onclick="registerPlayer()"
+                style="width: 179px; padding: 5px"
+              >
+                Enroll
+              </button>
+            </div>
+            <h2 style="text-align: center">👑 Leaderboard 👑</h2>
+            <div id="leaderboard"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="footer">© Developed by Mr. YADUMOCO ©</div>
+
+    <!-- FIREBASE (MODULAR SDK) -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        addDoc,
+        getDocs,
+        orderBy,
+        query,
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAuhfWGnkyVsjAwkSWoxT8RBEm_aI47Qe4",
+        authDomain: "n-queen-566c3.firebaseapp.com",
+        projectId: "n-queen-566c3",
+        storageBucket: "n-queen-566c3.appspot.com",
+        messagingSenderId: "488652766343",
+        appId: "1:488652766343:web:73369f4a23c16e4b338c22",
+        measurementId: "G-TB9BSP2G8H",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      // ========= GAME LOGIC =========
+      window.db = db;
+    </script>
+
+    <!-- MAIN GAME SCRIPT -->
+    <script>
+      // LOGIN
+      function login() {
+        const u = document.getElementById("loginUser").value.trim(),
+          p = document.getElementById("loginPass").value.trim();
+        if (u === "admin" && p === "passwordfornqueen") {
+          localStorage.setItem("loggedIn", "true");
+          showMainContent();
+        } else {
+          document.getElementById("errorMsg").textContent =
+            "❌ Invalid username or password";
+        }
+      }
+      function logout() {
+        localStorage.clear();
+        location.reload();
+      }
+      function showMainContent() {
+        document.getElementById("loginOverlay").style.display = "none";
+        document.getElementById("logoutBtn").style.display = "block";
+        document.body.style.overflow = "auto";
+      }
+      document.addEventListener("DOMContentLoaded", () => {
+        if (localStorage.getItem("loggedIn") === "true") showMainContent();
+      });
+      function switchTab(t) {
+        document
+          .querySelectorAll(".tab")
+          .forEach((a) => a.classList.remove("active"));
+        document
+          .querySelectorAll(".section")
+          .forEach((a) => a.classList.remove("active"));
+        document.getElementById(`tab${t}`).classList.add("active");
+        document.getElementById(`section${t}`).classList.add("active");
+      }
+
+      /* --- Single Game --- */
+      let N,
+        board = [],
+        queensPlaced = 0,
+        lives = 3,
+        time = 0,
+        timerInterval;
+      function startTimer() {
+        clearInterval(timerInterval);
+        time = 0;
+        timerInterval = setInterval(() => {
+          time++;
+          document.getElementById("timer").textContent = `Time: ${time}s`;
+        }, 1000);
+      }
+      function showHelp() {
+        alert(
+          "Rules:\\n1. Place N queens so none attack each other.\\n2. Invalid placement loses a life.\\n3. Win by placing all queens."
+        );
+      }
+      function startGame() {
+        N = parseInt(document.getElementById("nSelect").value);
+        queensPlaced = 0;
+        lives = 3;
+        board = Array(N)
+          .fill(0)
+          .map(() => Array(N).fill(0));
+        const b = document.getElementById("board");
+        b.innerHTML = "";
+        b.style.gridTemplateColumns = `repeat(${N},50px)`;
+        for (let i = 0; i < N; i++)
+          for (let j = 0; j < N; j++) {
+            const c = document.createElement("div");
+            c.classList.add("cell", (i + j) % 2 === 0 ? "white" : "black");
+            c.dataset.row = i;
+            c.dataset.col = j;
+            c.onclick = placeQueen;
+            b.appendChild(c);
+          }
+        updateInfo();
+        startTimer();
+      }
+      function resetGame() {
+        queensPlaced = 0;
+        lives = 3;
+        time = 0;
+        board = Array(N)
+          .fill(0)
+          .map(() => Array(N).fill(0));
+        document.getElementById("board").innerHTML = "";
+        document.getElementById("timer").textContent = "Time: 0s";
+        updateInfo();
+      }
+      function isSafe(r, c) {
+        for (let i = 0; i < N; i++) {
+          if (board[i][c] || board[r][i]) return false;
+        }
+        for (let i = 0; i < N; i++)
+          for (let j = 0; j < N; j++)
+            if (board[i][j] && Math.abs(r - i) === Math.abs(c - j))
+              return false;
+        return true;
+      }
+      function placeQueen() {
+        const r = parseInt(this.dataset.row),
+          c = parseInt(this.dataset.col);
+        if (board[r][c] === 0) {
+          if (isSafe(r, c)) {
+            board[r][c] = 1;
+            this.textContent = "♛";
+            this.style.color = this.classList.contains("white")
+              ? "black"
+              : "white";
+          } else {
+            lives--;
+            alert("Invalid placement! Life lost.");
+          }
+          queensPlaced = board.flat().filter((v) => v === 1).length;
+        }
+        updateInfo();
+        checkWinLoss();
+      }
+      function updateInfo() {
+        document.getElementById(
+          "info"
+        ).textContent = `Queens Placed: ${queensPlaced}/${N} | Lives: ${lives}`;
+      }
+      function checkWinLoss() {
+        if (queensPlaced === N) {
+          clearInterval(timerInterval);
+          alert(`You won in ${time}s!`);
+        } else if (lives <= 0) {
+          clearInterval(timerInterval);
+          alert("Game Over!");
+        }
+      }
+      function stopTimer() {
+        clearInterval(timerInterval);
+      }
+
+      /* --- Tournament --- */
+      let N2 = 4,
+        board2 = [],
+        queensPlaced2 = 0,
+        lives2 = 3,
+        time2 = 0,
+        timerInterval2,
+        player = {},
+        tournamentOver = false,
+        leaderboard = [],
+        registered = false;
+      async function loadLeaderboard() {
+        const snap = await window.db
+          .collection("leaderboard")
+          .orderBy("stoppedLevel", "desc")
+          .get();
+        leaderboard = snap.docs.map((d) => d.data());
+        renderLeaderboard();
+      }
+      window.onload = loadLeaderboard;
+      function startTimer2() {
+        clearInterval(timerInterval2);
+        timerInterval2 = setInterval(() => {
+          time2++;
+          document.getElementById("timer2").textContent = `Time: ${time2}s`;
+        }, 1000);
+      }
+      function registerPlayer() {
+        const reg = document.getElementById("regNo").value.trim(),
+          name = document.getElementById("playerName").value.trim();
+        if (!reg || !name) return alert("Enter both fields");
+        player = { regNo: reg, name, time: 0, stoppedLevel: 0 };
+        registered = true;
+        alert(`Registered ${name}`);
+      }
+      function startTournament() {
+        if (!registered) return alert("Register first!");
+        time2 = 0;
+        tournamentOver = false;
+        startLevel(4);
+        startTimer2();
+      }
+      function startLevel(n) {
+        N2 = n;
+        queensPlaced2 = 0;
+        lives2 = 3;
+        board2 = Array(N2)
+          .fill(0)
+          .map(() => Array(N2).fill(0));
+        document.getElementById("levelInfo").textContent = `Level: ${N2}`;
+        const b = document.getElementById("board2");
+        b.innerHTML = "";
+        b.style.gridTemplateColumns = `repeat(${N2},50px)`;
+        for (let i = 0; i < N2; i++)
+          for (let j = 0; j < N2; j++) {
+            const c = document.createElement("div");
+            c.classList.add("cell", (i + j) % 2 === 0 ? "white" : "black");
+            c.dataset.row = i;
+            c.dataset.col = j;
+            c.onclick = placeQueen2;
+            b.appendChild(c);
+          }
+        updateInfo2();
+      }
+      function placeQueen2() {
+        if (tournamentOver) return;
+        const r = parseInt(this.dataset.row),
+          c = parseInt(this.dataset.col);
+        if (board2[r][c] === 0) {
+          if (isSafe2(r, c)) {
+            board2[r][c] = 1;
+            this.textContent = "♛";
+            this.style.color = this.classList.contains("white")
+              ? "black"
+              : "white";
+          } else {
+            lives2--;
+            alert("Invalid placement! Life lost.");
+          }
+          queensPlaced2 = board2.flat().filter((v) => v === 1).length;
+        }
+        updateInfo2();
+        checkWinLoss2();
+      }
+      function isSafe2(r, c) {
+        for (let i = 0; i < N2; i++) {
+          if (board2[i][c] || board2[r][i]) return false;
+        }
+        for (let i = 0; i < N2; i++)
+          for (let j = 0; j < N2; j++)
+            if (board2[i][j] && Math.abs(r - i) === Math.abs(c - j))
+              return false;
+        return true;
+      }
+      function updateInfo2() {
+        document.getElementById(
+          "info2"
+        ).textContent = `Queens Placed: ${queensPlaced2}/${N2} | Lives: ${lives2}`;
+      }
+      async function checkWinLoss2() {
+        if (queensPlaced2 === N2) {
+          if (N2 === 8) {
+            clearInterval(timerInterval2);
+            player.time = time2;
+            player.stoppedLevel = N2;
+            await saveScore();
+            alert(`Tournament completed in ${time2}s!`);
+            tournamentOver = true;
+          } else {
+            alert(`Level ${N2} cleared! Moving to next.`);
+            startLevel(N2 + 1);
+          }
+        } else if (lives2 <= 0) {
+          clearInterval(timerInterval2);
+          player.time = time2;
+          player.stoppedLevel = N2;
+          await saveScore();
+          alert("Game Over!");
+          tournamentOver = true;
+        }
+      }
+      async function saveScore() {
+        try {
+          await addDoc(collection(window.db, "leaderboard"), player);
+          loadLeaderboard();
+        } catch (e) {
+          console.error("Error saving score:", e);
+        }
+      }
+      function resetTournament() {
+        clearInterval(timerInterval2);
+        time2 = 0;
+        queensPlaced2 = 0;
+        lives2 = 3;
+        tournamentOver = false;
+        document.getElementById("board2").innerHTML = "";
+        document.getElementById("timer2").textContent = "Time: 0s";
+        document.getElementById("info2").textContent = "";
+        document.getElementById("levelInfo").textContent = "Level: 0";
+      }
+      function renderLeaderboard() {
+        if (!leaderboard.length)
+          return (document.getElementById("leaderboard").innerHTML =
+            "<p>No scores yet.</p>");
+        let html =
+          "<table><tr><th>Name</th><th>Reg No</th><th>Level</th><th>Time(s)</th></tr>";
+        leaderboard.forEach((l) => {
+          html += `<tr><td>${l.name}</td><td>${l.regNo}</td><td>${l.stoppedLevel}</td><td>${l.time}</td></tr>`;
+        });
+        html += "</table>";
+        document.getElementById("leaderboard").innerHTML = html;
+      }
+    </script>
+  </body>
+</html>
